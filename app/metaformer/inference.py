@@ -145,10 +145,3 @@ class MetaformerInferencer:
             predictions = self.output_function(predictions)
 
         return predictions
-
-
-def load_mapping(map_file: Path):
-    with open(map_file) as f:
-        next(f)  # Skip header, note expected order
-        mapping = {morphospecies_id: morphospecies_name for morphospecies_id, morphospecies_name in csv.reader(f)}
-        return mapping
