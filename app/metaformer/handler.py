@@ -8,7 +8,7 @@ from PIL import Image
 
 from ..torch_handler.base_handler import BaseHandler
 
-from .inference import MetaformerInferencer, load_mapping
+from .inference import MetaformerInferencer
 
 from .. import constants
 
@@ -22,7 +22,6 @@ class MetaformerHandler(BaseHandler, ABC):
     def __init__(self):
         super(MetaformerHandler, self).__init__()
         self.device = 'cpu'
-        self.mapping = load_mapping(Path('..' + constants.PATH_METAFORMER_MORPHOSPECIES_MAP))
         self.checkpoint = Path('..' + constants.PATH_METAFORMER_PTH)
         self.config = Path('..' + constants.PATH_METAFORMER_CONFIG)
 
@@ -77,15 +76,12 @@ class MetaformerHandler(BaseHandler, ABC):
             primary_confidence, primary_class_index = confidences[0], indices[0]
 
             if primary_confidence >= minimum_confidence:
-                labels = class_names[primary_class_index]  # Map index to id
-                morphospecies = self.mapping.get(labels, 0)  # Map id morphospecies name
+                name = class_names[primary_class_index]
             else:
-                labels = 3458
-                morphospecies = 'incertae sedis'
+                name = 'incertae sedis'
 
             response = {'confidence': round(primary_confidence*100, 2),  # Convert to percentage
-                        'morphospecies_id': int(labels),
-                        'name': morphospecies,
+                        'name': name,
                         'optional_preds': [],
                         'modelVersion': self.model.config.VERSION
                         }
@@ -93,7 +89,7 @@ class MetaformerHandler(BaseHandler, ABC):
             # Add optional predictions if there is a confident primary prediction
             if primary_confidence >= minimum_confidence:
                 for optional_confidence, optional_class_index in zip(confidences[1:], indices[1:]):
-                    optional_name = self.mapping.get(class_names[optional_class_index], 0)
+                    optional_name = class_names[optional_class_index]
                     response['optional_preds'].append({
                         'pred_op': round(optional_confidence*100, 2),
                         'class_op': optional_name
