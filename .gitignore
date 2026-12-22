@@ -1,6 +1,7 @@
 ############################
 ## Repo specific entries
 
+.vscode
 models/*
 !.__init__.py
 *.onnx
