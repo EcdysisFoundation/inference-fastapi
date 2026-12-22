@@ -15,7 +15,6 @@ To get the model .pth file on the Docker container, a Docker named volume is use
 copy these files to the CONTAINER_ID.
 
     docker cp ./models/metaformer_best.pth CONTAINER_ID:/models
-    docker cp ./models/metaformer_morphospecies_map.csv CONTAINER_ID:/models
     docker cp ./models/metaformer_config.yaml  CONTAINER_ID:/models
 
 Restart the docker container.
